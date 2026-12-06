@@ -179,7 +179,7 @@ window.KG_DATA = {
       digits: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     },
     background: {
-      price: 0, extraPrice: 2, extraMax: 6, name: "Foil Background", note: "2 pcs · 2 m × 1 m each",
+      price: 0, extraPrice: 2, extraMax: 1, name: "Foil Background", note: "2 pcs · 2 m × 1 m each",
       colors: [
         { id: "bg-silver", name: "Silver", color: "#C7CBD4", image: "images/builder/background-silver.png", previewBounds: [101, 53, 198, 301] },
         { id: "bg-rosegold", name: "Rose Gold", color: "#E3A59B", image: "images/builder/background-rosegold.png", previewBounds: [104, 48, 199, 300] },

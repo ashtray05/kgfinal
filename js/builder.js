@@ -291,6 +291,7 @@ document.addEventListener('kg:ready', () => {
     if (CFG.requireFullBalloons ? n !== MAX_BUNDLES : n < 1) return { ok: false, msg: CFG.requireFullBalloons ? `Pick ${MAX_BUNDLES - n} more balloon bundle${MAX_BUNDLES - n > 1 ? 's' : ''} (${n}/${MAX_BUNDLES})` : 'Pick at least 1 balloon bundle', step: 'step-balloons' };
     if (count(state.foil) > B.foilMax) return { ok: false, msg: `Choose no more than ${B.foilMax} foil balloons`, step: 'step-foil' };
     if (state.numColor && (!state.num1 || (state.numCount === 2 && !state.num2))) return { ok: false, msg: state.numCount === 1 ? 'Choose a number digit' : 'Choose both number digits', step: 'step-numbers' };
+    if (count(state.extraBg) > B.background.extraMax) return { ok: false, msg: 'Choose one extra foil background colour, or remove the extra backgrounds', step: 'step-addons' };
     return { ok: true };
   }
 
@@ -311,6 +312,8 @@ document.addEventListener('kg:ready', () => {
     const addonRowWithChoices = a => `<div class="opt-wrap">${addonRow(a)}${a.choices ? `<div class="opt-choices" data-addon-choices="${a.id}" hidden>${choicesMarkup(a)}</div>` : ''}</div>`;
     const visibleAddons = ADDONS.slice(0, 4).map(addonRowWithChoices).join('');
     const hiddenAddons = ADDONS.slice(4).map(addonRowWithChoices).join('');
+    const extraBackground = { name: 'Extra foil background', choices: [{ id: 'colour', label: 'Colour', options: B.background.colors }] };
+    const backgroundAddon = window.KG_DATA.addons.find(a => a.id === 'foil-background');
     const steps = [
       step('step-balloons', 1, 'Balloons', `Each colour comes in a bundle of ${BUNDLE}. Choose ${MAX_BUNDLES} bundles total across normal and metallic balloons; repeat colours as needed.`,
         `<div class="group-title">Normal balloons</div><div class="balloon-options" id="g-latex">${B.latex.map(o => quantityOption('latex', o)).join('')}</div>
@@ -328,8 +331,8 @@ document.addEventListener('kg:ready', () => {
       step('step-fairy', 6, 'Fairy lights', `2 m set (2 pcs) · Free. Choose warm white or multicolour (optional).`,
         B.fairy.map(o => `<div class="stepper-row"><span class="nm"><img class="stepper-thumb" src="${esc(o.image)}" alt="" width="72" height="52" loading="lazy" decoding="async"><span>${esc(o.name)} <small>(2 pcs)</small></span></span><div class="qty"><button type="button" data-fl="-1" data-id="${o.id}" aria-label="Fewer ${esc(o.name)}" disabled>−</button><output id="fq-${o.id}">0</output><button type="button" data-fl="1" data-id="${o.id}" aria-label="More ${esc(o.name)}">+</button></div></div>`).join(''), true),
       step('step-addons', 7, 'Add-ons', 'Selected extras appear with your kit preview. The 15-piece balloon bundle adds 15 balloons to the setup.',
-        `<div class="group-title">Extra foil background pieces (optional) · ${money(B.background.extraPrice)} each, any colour, up to ${B.background.extraMax}</div><p class="help">Choose a free foil background above to add extra pieces.</p><div class="balloon-options" id="g-extraBg">${B.background.colors.map(o => quantityOption('extraBg', o)).join('')}</div>
-         <div class="builder-addon-list">${visibleAddons}</div><div class="builder-addon-list" data-builder-addon-more hidden>${hiddenAddons}</div><button class="btn btn-white addon-show-more" type="button" data-toggle-builder-addons aria-expanded="false">Browse all ${ADDONS.length} add-ons</button>`),
+        `<div class="builder-addon-list"><div class="opt-wrap"><label class="opt-row"><input type="checkbox" data-extra-bg><img class="addon-thumb" src="${esc(backgroundAddon.image)}" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="nm">Extra foil background<small>1 pc · choose a free background above first · need more? Confirm in chat</small></span><span class="pr">+${money(B.background.extraPrice)}</span></label>
+         <div class="opt-choices" data-extra-bg-choices hidden><p class="help" id="extra-bg-warning" hidden>Your saved kit has more than one extra background. Choose one colour or uncheck this add-on; confirm any additional pieces in chat.</p>${choicesMarkup(extraBackground)}</div></div>${visibleAddons}</div><div class="builder-addon-list" data-builder-addon-more hidden>${hiddenAddons}</div><button class="btn btn-white addon-show-more" type="button" data-toggle-builder-addons aria-expanded="false">Browse all ${ADDONS.length + 1} add-ons</button>`),
       step('step-layout', 8, 'Preview arrangement', 'Choose an inspiration-led placement for the live preview. These layouts are illustrative only and do not change your kit or price.',
         `<div class="layout-options">${B.layouts.map(arrangementOption).join('')}</div>`)
     ];
@@ -340,11 +343,11 @@ document.addEventListener('kg:ready', () => {
     const nb = bundles();
     $$('[data-option-group]').forEach(button => {
       const group = button.dataset.optionGroup, id = button.dataset.optionId, selected = state[group][id] || 0;
-      const total = group === 'foil' ? count(state.foil) : group === 'extraBg' ? count(state.extraBg) : nb;
-      const cap = group === 'foil' ? B.foilMax : group === 'extraBg' ? B.background.extraMax : MAX_BUNDLES;
+      const total = group === 'foil' ? count(state.foil) : nb;
+      const cap = group === 'foil' ? B.foilMax : MAX_BUNDLES;
       const output = $(`[data-option-quantity="${group}:${id}"]`);
       output.textContent = selected;
-      button.disabled = Number(button.dataset.optionDelta) < 0 ? selected === 0 : total >= cap || (group === 'extraBg' && !state.background);
+      button.disabled = Number(button.dataset.optionDelta) < 0 ? selected === 0 : total >= cap;
       button.closest('.balloon-option').classList.toggle('selected', selected > 0);
     });
     $$('[data-grp]').forEach(b => {
@@ -380,6 +383,12 @@ document.addEventListener('kg:ready', () => {
       box.hidden = !picked;
       if (picked) $$('[data-ac-group]', box).forEach(grp => $$('[data-ac-option]', grp).forEach(b => b.setAttribute('aria-pressed', String(picked[grp.dataset.acGroup] === b.dataset.acOption))));
     });
+    const extraBgCount = count(state.extraBg), extraBgInput = $('[data-extra-bg]'), extraBgChoices = $('[data-extra-bg-choices]');
+    extraBgInput.checked = extraBgCount > 0;
+    extraBgInput.disabled = !state.background;
+    extraBgChoices.hidden = !extraBgCount;
+    $('#extra-bg-warning').hidden = extraBgCount <= B.background.extraMax;
+    $$('[data-ac-option]', extraBgChoices).forEach(button => button.setAttribute('aria-pressed', String(extraBgCount === 1 && !!state.extraBg[button.dataset.acOption])));
 
     $('#previewBox').innerHTML = preview();
 
@@ -409,6 +418,10 @@ document.addEventListener('kg:ready', () => {
   function onClick(e) {
     const choice = e.target.closest('[data-ac-option]');
     if (choice) {
+      if (choice.closest('[data-extra-bg-choices]')) {
+        state.extraBg = { [choice.dataset.acOption]: 1 };
+        sync(); return;
+      }
       const box = choice.closest('[data-addon-choices]');
       if (box && state.addonChoices[box.dataset.addonChoices]) { state.addonChoices[box.dataset.addonChoices][choice.closest('[data-ac-group]').dataset.acGroup] = choice.dataset.acOption; selectChoice(choice); sync(); }
       return;
@@ -426,7 +439,7 @@ document.addEventListener('kg:ready', () => {
       const expanded = showMore.getAttribute('aria-expanded') === 'true';
       more.hidden = expanded;
       showMore.setAttribute('aria-expanded', String(!expanded));
-      showMore.textContent = expanded ? `Browse all ${ADDONS.length} add-ons` : 'Show fewer add-ons';
+      showMore.textContent = expanded ? `Browse all ${ADDONS.length + 1} add-ons` : 'Show fewer add-ons';
       return;
     }
     const b = e.target.closest('[data-grp]');
@@ -448,6 +461,11 @@ document.addEventListener('kg:ready', () => {
     }
   }
   function onChange(e) {
+    const extraBg = e.target.closest('[data-extra-bg]');
+    if (extraBg) {
+      state.extraBg = extraBg.checked ? { [state.background]: 1 } : {};
+      sync(); return;
+    }
     const a = e.target.closest('[data-addon]'); if (!a) return;
     const addon = find(ADDONS, a.dataset.addon);
     if (a.checked) { state.addons[addon.id] = true; if (addon.choices) state.addonChoices[addon.id] = defaultChoices(addon); }
