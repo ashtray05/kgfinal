@@ -620,7 +620,7 @@
 
   /* ---------- add-on choices (colour / style pick-lists defined in data.js) ---------- */
   const choiceGroups = a => (a && a.choices) || [];
-  const defaultChoices = a => Object.fromEntries(choiceGroups(a).map(g => [g.id, g.multi ? [] : g.options[0].id]));
+  const defaultChoices = a => Object.fromEntries(choiceGroups(a).map(g => [g.id, g.multi ? [] : g.required ? null : g.options[0].id]));
   const isOn = (sel, g, o) => g.multi ? (sel[g.id] || []).includes(o.id) : sel[g.id] === o.id;
   const chipMarkup = (g, o, sel) => `<button type="button" class="ac-chip${o.image || o.swatch ? '' : ' ac-text'}" data-ac-option="${o.id}" aria-pressed="${isOn(sel, g, o)}">${
     o.image ? `<img class="ac-img" src="${esc(o.image)}" alt="" width="32" height="32" loading="lazy" decoding="async">` : o.swatch ? `<i class="ac-dot" style="background:${o.swatch}"></i>` : ''}${esc(o.name)}</button>`;
@@ -667,7 +667,7 @@
     return withLabels ? `${g.label}: ${text}` : text;
   }).join(' · ');
 
-  /* clean icons for add-ons whose photo is a collage (numbers, foil backgrounds, fairy lights, balloon bundle) */
+  /* clean icons for add-ons whose photo is a collage */
   const slugOf = (g, id) => { const o = g.options.find(x => x.id === id) || g.options[0]; return o.slug || o.id; };
   const addonIcon = (a, sel) => {
     sel = Object.assign(defaultChoices(a), sel || {});
@@ -675,20 +675,12 @@
     choiceGroups(a).forEach(g => { src = src.replace('{' + g.id + '}', slugOf(g, sel[g.id])); });
     return src;
   };
-  const clusterIds = (a, sel) => {
-    const opts = a.choices[0].options, picked = ((sel || {}).colours || []).slice(0, 4);
-    return picked.length ? picked : [1, 2, 3, 4].map(i => opts[Math.floor(i * opts.length / 5)].id);
-  };
   const addonThumb = (a, sel) => {
     if (a.iconTemplate) return `<img class="addon-thumb addon-thumb-icon" data-thumb src="${esc(addonIcon(a, sel))}" alt="" width="48" height="48" loading="lazy" decoding="async">`;
-    if (a.thumb === 'cluster') {
-      const full = window.KG_DATA.addons.find(x => x.id === a.id), opts = full.choices[0].options;
-      return `<span class="addon-thumb addon-thumb-cluster" data-thumb aria-hidden="true">${clusterIds(full, sel).map(id => `<img src="${esc(opts.find(o => o.id === id).image)}" alt="" width="24" height="24" loading="lazy" decoding="async">`).join('')}</span>`;
-    }
     return '';
   };
   const refreshThumb = (a, wrap) => {
-    const t = $('[data-thumb]', wrap); if (!t || !(a.iconTemplate || a.thumb === 'cluster')) return;
+    const t = $('[data-thumb]', wrap); if (!t || !a.iconTemplate) return;
     const holder = document.createElement('div'); holder.innerHTML = addonThumb(a, readChoices(window.KG_DATA.addons.find(x => x.id === a.id), wrap));
     t.replaceWith(holder.firstElementChild);
   };

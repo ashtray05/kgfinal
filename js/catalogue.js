@@ -1,6 +1,6 @@
 /* Catalogue: tabs, kit cards, themed kit sheet with photo carousel, add-ons */
 document.addEventListener('kg:ready', () => {
-  const { $, $$, esc, money, imgBox, openModal, closeModal, cart, carousel, ICON, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonIcon, addonThumb, refreshThumb } = window.KG;
+  const { $, $$, esc, money, imgBox, openModal, closeModal, cart, carousel, ICON, toast, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonIcon, addonThumb, refreshThumb } = window.KG;
   const D = window.KG_DATA;
 
   const TABS = [['all', 'All'], ['standard', 'Standard'], ['premium', 'Premium'], ['custom', 'Custom'], ['addons', 'Add-ons']];
@@ -11,6 +11,21 @@ document.addEventListener('kg:ready', () => {
     { id: 'princess', label: 'She’s a Princess' }
   ];
   const priceTag = p => p === 0 ? 'Free' : '+' + money(p);
+  const numberAddon = a => a.id === 'number-balloons';
+  const addonPrice = (a, root) => numberAddon(a) && readChoices(a, root).count === '1' ? D.builder.numbers.singlePrice : a.price;
+  const numberComplete = (a, root) => {
+    if (!numberAddon(a)) return true;
+    const pick = readChoices(a, root);
+    return pick.colour != null && pick.number != null && (pick.count === '1' || pick.number2 != null);
+  };
+  const numberLabel = (a, root) => {
+    const pick = readChoices(a, root), colour = a.choices[0].options.find(o => o.id === pick.colour).name;
+    return `Colour: ${colour} · Number: ${pick.number}${pick.count === '2' ? pick.number2 : ''}`;
+  };
+  const syncNumberChoice = (a, root) => {
+    if (!numberAddon(a)) return;
+    $('[data-ac-group="number2"]', root).hidden = readChoices(a, root).count === '1';
+  };
   const photoCount = k => (k.photos && k.photos.length ? k.photos.length : 1);
   const camera = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
 
@@ -36,7 +51,7 @@ document.addEventListener('kg:ready', () => {
     return `<article class="addon-card" data-addon="${a.id}">
       ${a.image ? `<img class="addon-image${a.group === 'special-foil' ? ' addon-image-special' : ''}" src="${esc(a.image)}" alt="${esc(a.name)}" width="110" height="100" loading="lazy" decoding="async">` : `<div class="em" aria-hidden="true">${a.emoji}</div>`}
       <div class="info">${a.bestseller ? '<span class="bestseller-badge">Bestseller</span>' : ''}<h3>${esc(a.name)}</h3><small>${esc(a.note || '')}</small>${a.choices ? `<div class="addon-choices">${choicesMarkup(a)}</div>` : ''}</div>
-      <div class="addon-actions"><span class="price">${a.wasPrice ? `<del>${money(a.wasPrice)}</del> ` : ''}${a.price === 0 ? 'Free' : money(a.price)}</span><button class="btn btn-sm btn-sun" data-add>Add</button></div></article>`;
+      <div class="addon-actions"><span class="price" data-addon-price>${a.wasPrice ? `<del>${money(a.wasPrice)}</del> ` : ''}${a.price === 0 ? 'Free' : money(a.price)}</span><button class="btn btn-sm btn-sun" data-add>Add</button></div></article>`;
   }
   function addonsMarkup() {
     const firstFoil = D.addons.findIndex(a => a.group === 'special-foil');
@@ -97,6 +112,8 @@ document.addEventListener('kg:ready', () => {
     if (choice) {
       selectChoice(choice);
       const card = choice.closest('[data-addon]'), a = D.addons.find(x => x.id === card.dataset.addon);
+      syncNumberChoice(a, card);
+      if (numberAddon(a)) $('[data-addon-price]', card).textContent = money(addonPrice(a, card));
       // collage photos give way to a clean picture of the chosen colour / number
       if (a.iconTemplate) { const img = $('.addon-image', card); img.src = addonIcon(a, readChoices(a, card)); img.classList.add('addon-image-icon'); }
       return;
@@ -105,8 +122,9 @@ document.addEventListener('kg:ready', () => {
     if (add) {
       const card = add.closest('[data-addon]');
       const a = D.addons.find(x => x.id === card.dataset.addon);
-      const pick = a.choices ? choiceLabel(a, readChoices(a, card), true) : '';
-      cart.add({ id: 'addon-' + a.id, name: a.name, price: a.price, emoji: a.emoji, colors: ['#FBE3B8', '#F49AC1'], freeGroups: a.freeGroup ? [a.freeGroup] : [], meta: [a.note, pick].filter(Boolean) });
+      if (!numberComplete(a, card)) { toast('Choose a colour and all number digits.'); return; }
+      const pick = numberAddon(a) ? numberLabel(a, card) : a.choices ? choiceLabel(a, readChoices(a, card), true) : '';
+      cart.add({ id: 'addon-' + a.id, name: a.name, price: addonPrice(a, card), emoji: a.emoji, colors: ['#FBE3B8', '#F49AC1'], freeGroups: a.freeGroup ? [a.freeGroup] : [], meta: [a.note, pick].filter(Boolean) });
     }
   });
 
@@ -136,7 +154,7 @@ document.addEventListener('kg:ready', () => {
 
     out.push(`<figure class="kc-slide info"><div class="info-card"><h3>Set up in five steps</h3>
       <ol class="step-list"><li>Hang the foil curtain using the attached double-sided tape. Reinforce with glue dots.</li><li>Stretch and inflate the balloons, then tie a knot. Do not overinflate.</li><li>Inflate and string together the ‘HAPPY BIRTHDAY’ balloons. Tape the ends of the string to the wall.</li><li>Add the finishing touches: fairy lights, special balloons and table set-up.</li><li>Take photos and enjoy your party!</li></ol>
-      <p class="fine">A link to our full set-up guide videos is included in every kit!</p></div></figure>`);
+      <p class="fine">Visit our <a href="instructions.html">setup instructions</a> for more guidance.</p></div></figure>`);
 
     const picks = ['balloon-pump', 'balloon-ribbon', 'birthday-candles'].map(id => D.addons.find(a => a.id === id)).filter(Boolean);
     out.push(`<figure class="kc-slide info"><div class="info-card"><h3>Goes well with</h3>
@@ -167,7 +185,7 @@ document.addEventListener('kg:ready', () => {
             <h3>What's inside</h3>
             <ul class="check-list">${k.inclusions.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
             <h3>Add something extra</h3>
-            ${D.addons.map(a => `<div class="opt-wrap" data-addon-wrap="${a.id}"><label class="opt-row"><input type="checkbox" value="${a.id}">${addonThumb(a) || (a.image ? `<img class="addon-thumb" src="${esc(a.image)}" alt="" width="48" height="48" loading="lazy" decoding="async">` : `<span class="addon-thumb addon-emoji" aria-hidden="true">${a.emoji}</span>`)}<span class="nm">${a.bestseller ? '<b class="addon-best">Bestseller</b>' : ''}${esc(a.name)}<small>${esc(a.note || '')}</small></span><span class="pr">${a.wasPrice ? `<del>${money(a.wasPrice)}</del> ` : ''}${priceTag(a.price)}</span></label>${a.choices ? `<div class="opt-choices" hidden>${choicesMarkup(a)}</div>` : ''}</div>`).join('')}
+            ${D.addons.map(a => `<div class="opt-wrap" data-addon-wrap="${a.id}"><label class="opt-row"><input type="checkbox" value="${a.id}">${addonThumb(a) || (a.image ? `<img class="addon-thumb" src="${esc(a.image)}" alt="" width="48" height="48" loading="lazy" decoding="async">` : `<span class="addon-thumb addon-emoji" aria-hidden="true">${a.emoji}</span>`)}<span class="nm">${a.bestseller ? '<b class="addon-best">Bestseller</b>' : ''}${esc(a.name)}<small>${esc(a.note || '')}</small></span><span class="pr" data-addon-price>${a.wasPrice ? `<del>${money(a.wasPrice)}</del> ` : ''}${priceTag(a.price)}</span></label>${a.choices ? `<div class="opt-choices" hidden>${choicesMarkup(a)}</div>` : ''}</div>`).join('')}
           </div>
           <div class="sheet-foot">
             <div class="qty"><button data-q="-1" aria-label="Decrease">−</button><output id="kq">1</output><button data-q="1" aria-label="Increase">+</button></div>
@@ -179,7 +197,8 @@ document.addEventListener('kg:ready', () => {
     carousel($('[data-carousel]', sheet));
 
     const checks = () => $$('input[type=checkbox]:checked', sheet).map(c => D.addons.find(a => a.id === c.value));
-    const total = () => k.price + checks().reduce((s, a) => s + a.price, 0);
+    const addonWrap = a => sheet.querySelector(`[data-addon-wrap="${a.id}"]`);
+    const total = () => k.price + checks().reduce((s, a) => s + addonPrice(a, addonWrap(a)), 0);
     const refresh = () => { $('#kq', sheet).textContent = qty; $('#kitAdd', sheet).textContent = 'Add to cart · ' + money(total() * qty); };
     refresh();
     sheet.addEventListener('change', e => {
@@ -201,14 +220,18 @@ document.addEventListener('kg:ready', () => {
       if (fold) { toggleChoices(fold); return; }
       const choice = e.target.closest('[data-ac-option]'); if (!choice) return;
       selectChoice(choice);
-      const wrap = choice.closest('[data-addon-wrap]'); refreshThumb(D.addons.find(a => a.id === wrap.dataset.addonWrap), wrap);
+      const wrap = choice.closest('[data-addon-wrap]'), addon = D.addons.find(a => a.id === wrap.dataset.addonWrap);
+      syncNumberChoice(addon, wrap);
+      if (numberAddon(addon)) $('[data-addon-price]', wrap).textContent = priceTag(addonPrice(addon, wrap));
+      refreshThumb(addon, wrap); refresh();
     });
     const addonLabel = a => {
-      return a.choices ? addonDisplayName(a, readChoices(a, sheet.querySelector(`[data-addon-wrap="${a.id}"]`))) : a.name;
+      return numberAddon(a) ? `${a.name} (${numberLabel(a, addonWrap(a))})` : a.choices ? addonDisplayName(a, readChoices(a, addonWrap(a))) : a.name;
     };
     $$('[data-q]', sheet).forEach(b => b.addEventListener('click', () => { qty = Math.max(1, Math.min(20, qty + Number(b.dataset.q))); refresh(); }));
     $('#kitAdd', sheet).addEventListener('click', () => {
       const ex = checks();
+      if (ex.some(a => !numberComplete(a, addonWrap(a)))) { toast('Choose a colour and all number digits.'); return; }
       cart.add({ id: k.id, name: k.name, price: total(), qty, emoji: k.emoji, colors: k.colors, freeGroups: [...new Set(ex.map(a => a.freeGroup).filter(Boolean))], meta: ex.length ? ['Add-ons: ' + ex.map(addonLabel).join(', ')] : [] });
       closeModal();
     });

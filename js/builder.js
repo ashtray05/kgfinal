@@ -3,7 +3,7 @@
    ============================================================ */
 document.addEventListener('kg:ready', () => {
   const { $, $$, esc, money, toast, cart, choicesMarkup, defaultChoices, selectChoice, addonDisplayName, addonThumb } = window.KG;
-  const B = window.KG_DATA.builder, CFG = window.KG_CONFIG.builder, ADDONS = window.KG_DATA.addons.filter(a => a.builder).map(a => a.choices && a.choices.some(g => g.multi) ? Object.assign({}, a, { choices: undefined }) : a); // multi-pick add-ons (balloon bundle) use the dedicated colour picker below
+  const B = window.KG_DATA.builder, CFG = window.KG_CONFIG.builder, ADDONS = window.KG_DATA.addons.filter(a => a.builder);
   const BUNDLE = B.bundleSize, MAX_BUNDLES = B.totalBundles;
   const BALLOON_BUNDLE = ADDONS.find(addon => addon.id === 'balloon-bundle');
   const NUMBER_SCALE = .8;
@@ -15,7 +15,7 @@ document.addEventListener('kg:ready', () => {
   };
 
   const defaultLayout = B.layouts[0].id;
-  const emptyState = () => ({ metallic: {}, latex: {}, foil: {}, hbd: null, numColor: null, numCount: 2, num1: null, num2: null, background: null, extraBg: {}, layout: defaultLayout, fairy: {}, addons: {}, addonChoices: {}, bundleColors: {} });
+  const emptyState = () => ({ metallic: {}, latex: {}, foil: {}, hbd: null, numColor: null, numCount: 2, num1: null, num2: null, background: null, extraBg: {}, layout: defaultLayout, fairy: {}, addons: {}, addonChoices: {} });
   const requestedEditKey = new URLSearchParams(location.search).get('edit');
   const milestoneAge = new URLSearchParams(location.search).get('milestone');
   const requestedMilestone = ['16', '18', '20', '21', '24', '28'].includes(milestoneAge) ? milestoneAge : null;
@@ -36,7 +36,7 @@ document.addEventListener('kg:ready', () => {
   state.foil = normalizeCounts(state.foil);
   state.extraBg = normalizeCounts(state.extraBg);
   state.fairy = state.fairy || {};
-  state.bundleColors = state.bundleColors || {};
+  delete state.bundleColors;
   const savedAddons = state.addons || {};
   if (savedAddons['hbd-headband']) savedAddons.tiara = true;
   const selectedFreeGroup = ADDONS.find(a => a.freeGroup && savedAddons[a.id])?.freeGroup;
@@ -210,14 +210,9 @@ document.addEventListener('kg:ready', () => {
     const addonBalloonCount = state.addons[BALLOON_BUNDLE.id] ? BALLOON_BUNDLE.balloonCount : 0;
     if (addonBalloonCount) {
       const defaultPalette = ['l-hot-pink', 'l-pastel-turquoise', 'l-pastel-pink', 'l-pastel-blue', 'l-pastel-yellow'].map(id => find(B.latex, id));
-      const bundlePalette = Object.keys(state.bundleColors).map(id => find(B.latex, id) || find(B.metallic, id)).filter(Boolean);
       const bundleSlots = makeSlots(tuckRows(layout.bundleRows), layout.seed + 11).slice(0, addonBalloonCount);
       bundleSlots.forEach((slot, index) => {
-        const balloon = bundlePalette.length
-          ? bundlePalette[index % bundlePalette.length]
-          : mixed.length
-            ? mixed[Math.floor(index * mixed.length / addonBalloonCount)]
-            : defaultPalette[index % defaultPalette.length];
+        const balloon = mixed.length ? mixed[Math.floor(index * mixed.length / addonBalloonCount)] : defaultPalette[index % defaultPalette.length];
         out += renderBalloon(balloon, slot.x, slot.y, slot.r * 1.1);
       });
     }
@@ -294,6 +289,7 @@ document.addEventListener('kg:ready', () => {
   function check() {
     const n = bundles();
     if (CFG.requireFullBalloons ? n !== MAX_BUNDLES : n < 1) return { ok: false, msg: CFG.requireFullBalloons ? `Pick ${MAX_BUNDLES - n} more balloon bundle${MAX_BUNDLES - n > 1 ? 's' : ''} (${n}/${MAX_BUNDLES})` : 'Pick at least 1 balloon bundle', step: 'step-balloons' };
+    if (count(state.foil) > B.foilMax) return { ok: false, msg: `Choose no more than ${B.foilMax} foil balloons`, step: 'step-foil' };
     if (state.numColor && (!state.num1 || (state.numCount === 2 && !state.num2))) return { ok: false, msg: state.numCount === 1 ? 'Choose a number digit' : 'Choose both number digits', step: 'step-numbers' };
     return { ok: true };
   }
@@ -327,13 +323,13 @@ document.addEventListener('kg:ready', () => {
          <div id="digits" hidden><div class="group-title">How many numbers?</div><div class="chips"><button type="button" class="chip" data-grp="numCount" data-id="1" aria-pressed="false">1 number · ${money(B.numbers.singlePrice)}</button><button type="button" class="chip" data-grp="numCount" data-id="2" aria-pressed="true">2 numbers · ${money(B.numbers.pairPrice)}</button></div>
          <div class="group-title">First number</div><div class="chips">${B.numbers.digits.map(d => `<button type="button" class="chip digit" data-grp="num1" data-id="${d}" aria-pressed="false">${d}</button>`).join('')}</div>
          <div id="secondNumber"><div class="group-title">Second number</div><div class="chips">${B.numbers.digits.map(d => `<button type="button" class="chip digit" data-grp="num2" data-id="${d}" aria-pressed="false">${d}</button>`).join('')}</div></div></div>`),
-      step('step-background', 5, 'Foil background', `${B.background.note} · Free, in one colour (optional). Choose one of seven foil colours. Need more? Add optional extra pieces below at ${money(B.background.extraPrice)} per pc.`,
-        `<div class="chips">${B.background.colors.map(o => chip('background', o, false)).join('')}<button type="button" class="chip" data-grp="background" data-id="" aria-pressed="true">No thanks</button></div>
-         <div class="group-title">Extra pieces (optional) · ${money(B.background.extraPrice)} each, any colour, up to ${B.background.extraMax}</div><div class="balloon-options" id="g-extraBg">${B.background.colors.map(o => quantityOption('extraBg', o)).join('')}</div>`, true),
+      step('step-background', 5, 'Foil background', `${B.background.note} · Free, in one colour (optional). Choose one of seven foil colours. Extra pieces are available under add-ons.`,
+        `<div class="chips">${B.background.colors.map(o => chip('background', o, false)).join('')}<button type="button" class="chip" data-grp="background" data-id="" aria-pressed="true">No thanks</button></div>`),
       step('step-fairy', 6, 'Fairy lights', `2 m set (2 pcs) · Free. Choose warm white or multicolour (optional).`,
         B.fairy.map(o => `<div class="stepper-row"><span class="nm"><img class="stepper-thumb" src="${esc(o.image)}" alt="" width="72" height="52" loading="lazy" decoding="async"><span>${esc(o.name)} <small>(2 pcs)</small></span></span><div class="qty"><button type="button" data-fl="-1" data-id="${o.id}" aria-label="Fewer ${esc(o.name)}" disabled>−</button><output id="fq-${o.id}">0</output><button type="button" data-fl="1" data-id="${o.id}" aria-label="More ${esc(o.name)}">+</button></div></div>`).join(''), true),
       step('step-addons', 7, 'Add-ons', 'Selected extras appear with your kit preview. The 15-piece balloon bundle adds 15 balloons to the setup.',
-        `<div class="builder-addon-list">${visibleAddons}</div><div class="builder-addon-list" data-builder-addon-more hidden>${hiddenAddons}</div><button class="btn btn-white addon-show-more" type="button" data-toggle-builder-addons aria-expanded="false">Browse all ${ADDONS.length} add-ons</button><div id="bundleColorOptions" hidden><div class="group-title">Choose up to 5 colours for the 15-piece bundle</div><div class="chips" id="bundleColorChips">${[...B.latex, ...B.metallic].map(o => `<button type="button" class="chip" data-grp="bundleColor" data-id="${o.id}" aria-pressed="false">${o.image ? `<img class="choice-image" src="${esc(o.image)}" alt="" width="48" height="36" loading="lazy" decoding="async">` : `<span class="dot" style="background:${o.color}"></span>`}${esc(o.name)}</button>`).join('')}</div></div>`),
+        `<div class="group-title">Extra foil background pieces (optional) · ${money(B.background.extraPrice)} each, any colour, up to ${B.background.extraMax}</div><p class="help">Choose a free foil background above to add extra pieces.</p><div class="balloon-options" id="g-extraBg">${B.background.colors.map(o => quantityOption('extraBg', o)).join('')}</div>
+         <div class="builder-addon-list">${visibleAddons}</div><div class="builder-addon-list" data-builder-addon-more hidden>${hiddenAddons}</div><button class="btn btn-white addon-show-more" type="button" data-toggle-builder-addons aria-expanded="false">Browse all ${ADDONS.length} add-ons</button>`),
       step('step-layout', 8, 'Preview arrangement', 'Choose an inspiration-led placement for the live preview. These layouts are illustrative only and do not change your kit or price.',
         `<div class="layout-options">${B.layouts.map(arrangementOption).join('')}</div>`)
     ];
@@ -359,17 +355,13 @@ document.addEventListener('kg:ready', () => {
       else if (g === 'num1' || g === 'num2') on = state[g] === id;
       else if (g === 'background') on = (state.background || '') === id;
       else if (g === 'layout') on = state.layout === id;
-      else if (g === 'bundleColor') on = !!state.bundleColors[id];
       b.setAttribute('aria-pressed', on);
-      if (g === 'bundleColor') b.disabled = !on && Object.keys(state.bundleColors).length >= 5;
     });
-    $('#bundleColorOptions').hidden = !state.addons[BALLOON_BUNDLE.id];
     $('#digits').hidden = !state.numColor;
     $('#secondNumber').hidden = !state.numColor || state.numCount !== 2;
 
     const pill = $('#step-balloons-pill'); pill.textContent = `${nb}/${MAX_BUNDLES} bundles · ${nb * BUNDLE} pcs`; pill.classList.toggle('full', nb === MAX_BUNDLES);
     const fp = $('#step-foil-pill'); fp.textContent = `${count(state.foil)}/${B.foilMax}`;
-    const bp = $('#step-background-pill'); bp.textContent = `${count(state.extraBg)}/${B.background.extraMax} extra`;
     const lp = $('#step-fairy-pill'); lp.textContent = `${fairyTotal()}/${B.fairyMax}`;
     B.fairy.forEach(o => {
       const selected = state.fairy[o.id] || 0;
@@ -446,10 +438,6 @@ document.addEventListener('kg:ready', () => {
       else if (g === 'num1' || g === 'num2') state[g] = id;
       else if (g === 'background') { state.background = id || null; if (!id) state.extraBg = {}; }
       else if (g === 'layout') state.layout = id;
-      else if (g === 'bundleColor') {
-        if (state.bundleColors[id]) delete state.bundleColors[id];
-        else if (Object.keys(state.bundleColors).length < 5) state.bundleColors[id] = true;
-      }
       sync(); return;
     }
     const f = e.target.closest('[data-fl]');
@@ -486,8 +474,7 @@ document.addEventListener('kg:ready', () => {
       .map(id => addonName(find(ADDONS, id)));
     if (ad.length) meta.push('Extras: ' + ad.join(', '));
     if (state.addons[BALLOON_BUNDLE.id]) {
-      const bundleNames = Object.keys(state.bundleColors).map(id => (find(B.latex, id) || find(B.metallic, id))?.name).filter(Boolean);
-      meta.push(`${BALLOON_BUNDLE.balloonCount} additional balloons (15-piece Balloon Bundle${bundleNames.length ? `: ${bundleNames.join(', ')}` : ''})`);
+      meta.push(`${BALLOON_BUNDLE.balloonCount} additional balloons (matching selected balloon colours)`);
     }
     const allColors = [
       ...Object.entries(state.metallic).flatMap(([id, quantity]) => Array(quantity).fill(find(B.metallic, id).color)),
@@ -502,7 +489,7 @@ document.addEventListener('kg:ready', () => {
   }
 
   function reset() {
-    state.metallic = {}; state.latex = {}; state.foil = {}; state.hbd = null; state.numColor = null; state.numCount = 2; state.num1 = state.num2 = null; state.background = null; state.extraBg = {}; state.layout = defaultLayout; state.fairy = {}; state.addons = {}; state.addonChoices = {}; state.bundleColors = {};
+    state.metallic = {}; state.latex = {}; state.foil = {}; state.hbd = null; state.numColor = null; state.numCount = 2; state.num1 = state.num2 = null; state.background = null; state.extraBg = {}; state.layout = defaultLayout; state.fairy = {}; state.addons = {}; state.addonChoices = {};
     $$('[data-addon]').forEach(c => c.checked = false); sync();
   }
 

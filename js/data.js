@@ -103,8 +103,8 @@ window.KG_DATA = {
      builder: false = configured in the custom kit options instead. */
   addons: [
     { id: "balloon-pump", name: "Balloon Hand Pump", note: "1 pc · random colour", price: 2.8, emoji: "💨", image: "images/addons/balloon-pump.jpg", builder: true, bestseller: true },
-    { id: "number-balloons", name: "32-inch Foil Number Balloon", note: "4 colours available", price: 4, emoji: "🎈", image: "images/addons/number-balloons.jpg", builder: false, bestseller: true, iconTemplate: "images/builder/number-digits/{colour}-{number}.png", choices: [{ id: "colour", label: "Colour", options: [{ id: "gold", name: "Gold", image: "images/builder/number-gold.png" }, { id: "rosegold", name: "Rose Gold", image: "images/builder/number-rose-gold.png", slug: "rose-gold" }, { id: "silver", name: "Silver", image: "images/builder/number-silver.png" }, { id: "black", name: "Black", image: "images/builder/number-black.png" }] }, { id: "number", label: "Number", options: [{ id: "0", name: "0" }, { id: "1", name: "1" }, { id: "2", name: "2" }, { id: "3", name: "3" }, { id: "4", name: "4" }, { id: "5", name: "5" }, { id: "6", name: "6" }, { id: "7", name: "7" }, { id: "8", name: "8" }, { id: "9", name: "9" }] }] },
-    { id: "balloon-bundle", name: "15-piece Balloon Bundle", note: "Adds 15 balloons · mix up to 5 colours", price: 2.5, emoji: "🎈", image: "images/addons/balloon-bundle.jpg", builder: true, balloonCount: 15, thumb: "cluster" },
+    { id: "number-balloons", name: "32-inch Foil Number Balloon", note: "1 for $2.50 or 2 for $4 · 4 colours", price: 4, emoji: "🎈", image: "images/addons/number-balloons.jpg", builder: false, bestseller: true, iconTemplate: "images/builder/number-digits/{colour}-{number}.png", choices: [{ id: "colour", label: "Colour", required: true, options: [{ id: "gold", name: "Gold", image: "images/builder/number-gold.png" }, { id: "rosegold", name: "Rose Gold", image: "images/builder/number-rose-gold.png", slug: "rose-gold" }, { id: "silver", name: "Silver", image: "images/builder/number-silver.png" }, { id: "black", name: "Black", image: "images/builder/number-black.png" }] }, { id: "count", label: "How many numbers?", options: [{ id: "2", name: "2 numbers · $4" }, { id: "1", name: "1 number · $2.50" }] }, { id: "number", label: "First number", required: true, options: Array.from({ length: 10 }, (_, n) => ({ id: String(n), name: String(n) })) }, { id: "number2", label: "Second number", required: true, options: Array.from({ length: 10 }, (_, n) => ({ id: String(n), name: String(n) })) }] },
+    { id: "balloon-bundle", name: "15-piece Balloon Bundle", note: "Matches your kit colours · confirm colours in chat if ordered alone", price: 2.5, emoji: "🎈", image: "images/addons/balloon-bundle.jpg", builder: true, balloonCount: 15 },
     { id: "foil-background", name: "Foil Background", note: "1 pc · 2 m × 1 m · 7 colours available", price: 2, emoji: "✨", image: "images/addons/foil-background.jpg", builder: false, iconTemplate: "images/addons/options/bg-{colour}.png", choices: [{ id: "colour", label: "Colour", options: [{ id: "silver", name: "Silver", image: "images/addons/options/bg-silver.png" }, { id: "rosegold", name: "Rose Gold", image: "images/addons/options/bg-rosegold.png" }, { id: "blue", name: "Blue", image: "images/addons/options/bg-blue.png" }, { id: "magenta", name: "Magenta", image: "images/addons/options/bg-magenta.png" }, { id: "black", name: "Black", image: "images/addons/options/bg-black.png" }, { id: "gold", name: "Gold", image: "images/addons/options/bg-gold.png" }, { id: "red", name: "Red", image: "images/addons/options/bg-red.png" }] }] },
     { id: "tiara", name: "Tiara or Happy Birthday Headband", note: "We'll confirm which one with you in chat · Leave us a review · T&Cs apply · 1 pc max", price: 0, emoji: "👑", image: "images/addons/review-gifts.jpg", builder: true, freeGroup: "review-gift" },
     { id: "tablecloth", name: "Tablecloth", note: "137 cm × 274 cm · 3 colours available", price: 6, emoji: "🎀", image: "images/addons/tablecloth.jpg", builder: true, bestseller: true, choices: [{ id: "colour", label: "Colour", options: [{ id: "pink", name: "Pink", image: "images/addons/options/tablecloth-pink.jpg" }, { id: "white", name: "White", image: "images/addons/options/tablecloth-white.jpg" }, { id: "iridescent", name: "Iridescent", image: "images/addons/options/tablecloth-iridescent.jpg" }] }] },
@@ -147,7 +147,7 @@ window.KG_DATA = {
       { id: "l-white", name: "White", color: "#F8F8F5", image: "images/builder/latex-white.png" },
       { id: "l-black", name: "Black", color: "#1E1E24", image: "images/builder/latex-black.png" }
     ],
-    foilMax: 3,
+    foilMax: 2,
     foil: [
       { id: "f-red", name: "Red Heart", color: "#E02F3F", shape: "heart", image: "images/builder/foil-red.png" },
       { id: "f-silver", name: "Silver Heart", color: "#C7CBD4", shape: "heart", image: "images/builder/foil-silver.png" },
@@ -289,10 +289,3 @@ window.KG_DATA = {
     }
   ]
 };
-
-// Bundle colours reuse the builder's balloon palette (pick up to 5; builder.js keeps its own picker for this add-on)
-(function () {
-  const D = window.KG_DATA, bundle = D.addons.find(a => a.id === "balloon-bundle");
-  bundle.choices = [{ id: "colours", label: "Colours", hint: "pick up to 5", multi: true, max: 5, collapsible: true,
-    options: [...D.builder.latex, ...D.builder.metallic].map(o => ({ id: o.id, name: o.name, swatch: o.color, image: o.image })) }];
-})();
