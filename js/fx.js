@@ -79,10 +79,9 @@
     metallic: { w: [64, 92], files: ['metallic-gold', 'metallic-purple', 'metallic-rose-gold', 'metallic-pink', 'metallic-blue', 'metallic-champagne', 'metallic-silver', 'metallic-green'].map(f => B + f + '.png') },
     foil: { w: [72, 100], files: ['foil-pink', 'foil-gold-star', 'foil-blue', 'foil-purple', 'foil-magenta', 'foil-rose-gold', 'foil-silver', 'foil-red'].map(f => B + f + '.png') },
     number: { w: [46, 60], files: ['number-gold', 'number-rose-gold', 'number-silver'].map(f => B + f + '.png') },
-    chicken: { w: [60, 84], files: ['images/addons/special-party-chicken.png'] },
     special: { w: [50, 78], files: ['champagne-bottle', 'disco-ball-large', 'baby-alien', 'ribbon-balloon-pink'].map(f => P + f + '.png') }
   };
-  const TYPE_MIX = ['latex', 'foil', 'metallic', 'special', 'latex', 'number', 'chicken', 'foil', 'metallic', 'special', 'chicken', 'latex'];
+  const TYPE_MIX = ['latex', 'foil', 'metallic', 'special', 'latex', 'number', 'number', 'foil', 'metallic', 'special', 'latex', 'foil', 'metallic', 'special', 'latex', 'metallic'];
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
   const used = new Set();
   function balloonImage(type) {
@@ -91,7 +90,8 @@
     return { src, w: rand(pool.w[0], pool.w[1]) };
   }
   function fill(layer, count, h) {
-    const types = Array.from({ length: count }, (_, i) => shuffle(TYPE_MIX.slice())[i % TYPE_MIX.length]);
+    const mix = shuffle(TYPE_MIX.slice());
+    const types = Array.from({ length: count }, (_, i) => mix[i % mix.length]);
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span'), art = balloonImage(types[i]); b.className = 'fx-balloon';
       const x = rand(2 + (i * 90) / count, 2 + ((i + 1) * 90) / count);
