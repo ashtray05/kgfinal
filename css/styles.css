@@ -765,6 +765,7 @@ html.hdr-hidden .tabs { top: calc(var(--safe-t) + 8px); }
 .setup-video-card { overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:20px; background:rgba(255,255,255,.92); box-shadow:var(--shadow-sm); }
 .setup-video-card video { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; background:#F7EAF1; }
 .setup-video-card div { padding:14px 16px 16px; }
+.setup-video-card .setup-video-placeholder { display:grid; place-items:center; min-height:160px; background:#F7EAF1; color:var(--ink-soft); font-weight:700; }
 .setup-video-card h3 { margin:0 0 4px; font-size:1.05rem; }
 .setup-video-card p { margin:0; color:var(--ink-soft); font-size:.88rem; }
 @media (max-width:759px) {
@@ -873,6 +874,7 @@ dialog:not([open]) { display: none; }
 
 /* ---------- Add-on choices (colour / style pick-lists) ---------- */
 .ac-group { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ac-group[hidden] { display: none; }
 .ac-label { font: 700 .72rem var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
 .ac-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ac-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 12px 5px 8px; border-radius: 99px; font: 700 .8rem var(--body); color: var(--ink);
