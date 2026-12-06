@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Custom Party Kits Singapore | Kits &amp; Giggles</title>
+  <meta name="description" content="Design your own DIY party decoration kit in Singapore. Choose balloon colours and extras, with a live preview and automatic pricing.">
+  <link rel="canonical" href="https://kitsandgiggles.sg/build.html">
+  <meta name="geo.region" content="SG">
+  <meta property="og:type" content="website"><meta property="og:locale" content="en_SG"><meta property="og:site_name" content="Kits &amp; Giggles">
+  <meta property="og:url" content="https://kitsandgiggles.sg/build.html">
+  <meta property="og:title" content="Custom Party Kits Singapore | Kits &amp; Giggles">
+  <meta property="og:description" content="Design your own DIY party decoration kit in Singapore. Choose balloon colours and extras, with a live preview and automatic pricing.">
+  <meta property="og:image" content="https://kitsandgiggles.sg/images/products/custom.jpg">
+  <meta name="theme-color" content="#1F5075">
+  <link rel="icon" href="images/favicon.png"><link rel="apple-touch-icon" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-page="build">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero builder-hero">
+      <div class="container">
+        <div class="builder-hero-grid">
+          <div><span class="hero-kicker">Custom event styling</span>
+          <h1>Build your custom party kit in Singapore</h1>
+          <p>Can't picture how it'll look? Build your kit here and see your setup come to life as you go!</p></div>
+          <img class="builder-hero-img" src="images/products/custom-builder-hero.png" alt="Build Your Own page on a laptop showing a live balloon backdrop preview" width="1151" height="768" decoding="async" fetchpriority="high">
+        </div>
+      </div>
+    </section>
+
+    <div class="container builder-progress-wrap" aria-label="Builder steps">
+      <div class="builder-progress" id="progress"><button type="button" class="active" data-go="step-balloons">Balloons</button><button type="button" data-go="step-foil">Details</button><button type="button" data-go="step-fairy">Finishing touches</button></div>
+    </div>
+
+    <div class="container">
+      <div class="builder"> 
+        <div class="preview-col">
+          <div class="preview-card">
+            <div class="preview-box">
+              <div id="previewBox"></div>
+              <div class="preview-cap"><span id="sumLine"></span><span>Live preview</span></div>
+              <div class="extras-row" id="extrasRow"></div>
+            </div>
+          </div>
+        </div>
+        <div class="steps-col">
+          <div id="steps" style="display:grid;gap:16px"></div>
+          <p class="reset-link"><button class="link-btn" id="resetKit" type="button">Start over</button></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="builder-bar">
+      <div class="in">
+        <div class="sum"><strong id="barPrice">$30</strong><small id="barNote"></small></div>
+        <button class="btn" id="addKit" type="button">Add to cart</button>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/fx.js"></script>
+  <script defer src="js/builder.js"></script>
+</body>
+</html>

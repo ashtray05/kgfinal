@@ -1,0 +1,106 @@
+/* ============================================================
+   KITS & GIGGLES — PARTY EFFECTS (loaded after styles.css)
+   Driven by js/fx.js. Everything here is decorative and is
+   switched off for prefers-reduced-motion.
+   ============================================================ */
+
+/* ---------- Gradient top navigation ---------- */
+.site-header, .site-header.scrolled { background: linear-gradient(100deg, #FF9BD2, #FFC9A6 28%, #9BEFF2 58%, #CDB0FF 82%, #FF9BD2); background-size: 300% 100%;
+  animation: fx-hdr 18s ease-in-out infinite alternate; border-bottom: 1px solid rgba(255,255,255,.7); box-shadow: 0 8px 22px rgba(201,24,122,.18); }
+@keyframes fx-hdr { to { background-position: 100% 0; } }
+.nav a.nav-link:not(.active):hover { background: rgba(255,255,255,.7); }
+@media (min-width: 900px) { .nav { background: rgba(255,255,255,.62); border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(74,29,79,.08); } }
+@media (max-width: 899px) { .nav { background: linear-gradient(160deg, #FFE0F1, #FFEEDD 50%, #DDF8FA); } }
+
+/* ---------- Scroll progress ribbon ---------- */
+.fx-progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 9998; pointer-events: none; transform-origin: 0 50%;
+  transform: scaleX(var(--fx-p, 0)); background: linear-gradient(90deg, var(--sun), var(--pink), var(--purple), var(--teal));
+  box-shadow: 0 0 12px rgba(234,55,136,.55); border-radius: 0 4px 4px 0; }
+
+/* ---------- Confetti / sparkle canvas ---------- */
+.fx-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9997; pointer-events: none; }
+
+/* ---------- Rising party balloons ---------- */
+.fx-balloons { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.fx-balloon { position: absolute; bottom: -260px; left: var(--x); width: var(--s); height: auto; padding: 0; border: 0; background: none;
+  opacity: .9; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74,29,79,.16));
+  animation: fx-rise var(--d) linear var(--dl) infinite; will-change: transform; }
+.fx-balloon img { display: block; width: 100%; height: auto; max-width: none; animation: fx-sway calc(var(--d) / 6) ease-in-out infinite alternate; transform-origin: 50% 50%; user-select: none; -webkit-user-drag: none; }
+.fx-balloon.is-popped { visibility: hidden; }
+.fx-balloon.is-popped img { animation: none; }
+@keyframes fx-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-1 * var(--h, 700px) - 560px), 0); } }
+@keyframes fx-sway { from { transform: rotate(-9deg) translateX(-12px); } to { transform: rotate(9deg) translateX(12px); } }
+body.fx-over-balloon { cursor: pointer; }
+.fx-fixed { position: fixed; z-index: 0; }
+.fx-fixed .fx-balloon { opacity: .85; }
+body.fx-page main { position: relative; z-index: 1; }
+@media (max-width: 899px) { .fx-balloon:nth-child(n+5) { display: none; } .fx-balloon, .fx-fixed { position: fixed; z-index: 0; }
+.fx-fixed .fx-balloon { opacity: .85; }
+body.fx-page main { position: relative; z-index: 1; } }
+
+/* ---------- Animated headline shimmer ---------- */
+.hero h1 span, .page-hero h1 { background-size: 220% 100%; animation: fx-shimmer 7s ease-in-out infinite alternate; }
+@keyframes fx-shimmer { to { background-position: 100% 0; } }
+
+/* ---------- Floating polaroids (uses `translate`, so rotations stay intact) ---------- */
+.hero-brand-card .polaroid { animation: fx-float 5.5s ease-in-out infinite alternate; }
+.hero-brand-card .polaroid.p2 { animation-delay: -1.4s; animation-duration: 6.4s; }
+.hero-brand-card .polaroid.p3 { animation-delay: -2.8s; animation-duration: 5s; }
+.hero-brand-card .polaroid.p4 { animation-delay: -4.2s; animation-duration: 7s; }
+@keyframes fx-float { from { translate: 0 0; } to { translate: 0 -9px; } }
+.hero-polaroid-hint span { display: inline-block; animation: fx-tap 1.8s ease-in-out infinite; }
+@keyframes fx-tap { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-5px) rotate(-12deg); } }
+
+/* ---------- Parallax orbs ---------- */
+.party-ornaments .orb { translate: 0 calc(var(--fx-scroll, 0) * var(--fx-speed, -.1) * 1px); }
+.party-ornaments .orb-coral { --fx-speed: -.14; } .party-ornaments .orb-teal { --fx-speed: .08; }
+.party-ornaments .orb-gold { --fx-speed: -.22; } .party-ornaments .orb-lilac { --fx-speed: .12; }
+
+/* ---------- Section headings: ribbon underline that draws in ---------- */
+.section-head h2::after { content: ""; display: block; width: 0; height: 5px; margin: 12px auto 0; border-radius: 99px;
+  background: linear-gradient(90deg, var(--sun), var(--pink), var(--teal)); transition: width .9s var(--ease) .25s; }
+.section-head.in h2::after, .section-head:not(.reveal) h2::after { width: 72px; }
+.eyebrow { transition: transform .35s var(--ease); }
+.section-head.in .eyebrow { animation: fx-wobble .9s var(--ease) .3s; }
+@keyframes fx-wobble { 30% { transform: rotate(-4deg) scale(1.06); } 60% { transform: rotate(3deg) scale(1.03); } }
+
+/* ---------- 3D tilt + glare on cards ---------- */
+.pcard, .addon-card { transform-style: preserve-3d; }
+.fx-tilting { transition: transform .12s ease-out, box-shadow .5s var(--ease) !important; will-change: transform; }
+.fx-glare { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; pointer-events: none; opacity: 0; border-radius: inherit; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.95), transparent 55%); transition: opacity .3s; }
+.fx-tilting .fx-glare { opacity: .75; }
+.pcard { position: relative; }
+
+/* ---------- Buttons: sparkle ring + magnetic pull ---------- */
+.btn { will-change: translate; }
+.btn { transition: transform .35s var(--ease), box-shadow .35s var(--ease), filter .35s, translate .25s var(--ease); }
+.hdr-cta { animation: fx-pulse 3.2s ease-in-out 2s infinite; }
+.hdr-cta:hover { animation: none; }
+@keyframes fx-pulse { 0%, 80%, 100% { box-shadow: 0 10px 26px rgba(201,24,122,.30), 0 0 0 0 rgba(234,55,136,.45), inset 0 1px 0 rgba(255,255,255,.55); }
+  90% { box-shadow: 0 10px 26px rgba(201,24,122,.30), 0 0 0 12px rgba(234,55,136,0), inset 0 1px 0 rgba(255,255,255,.55); } }
+
+/* ---------- Cart badge + logo ---------- */
+.icon-btn.fx-jiggle { animation: fx-jiggle .6s var(--ease); }
+@keyframes fx-jiggle { 20% { transform: rotate(-14deg) scale(1.12); } 45% { transform: rotate(11deg) scale(1.12); } 70% { transform: rotate(-6deg); } }
+.hero-logo { cursor: pointer; }
+
+/* ---------- Ticker: slow down on hover ---------- */
+@media (hover: hover) { .ticker:hover div { animation-duration: 70s; } }
+
+/* ---------- Trust icons pop on hover ---------- */
+@media (hover: hover) {
+  .trust-item .trust-icon { transition: transform .45s var(--ease); }
+  .trust-item:hover .trust-icon { transform: translateY(-4px) rotate(-10deg) scale(1.15); }
+}
+
+/* ---------- Builder: option picks feel bouncy ---------- */
+.chip, .layout-choice { transition: transform .3s var(--ease), box-shadow .3s var(--ease), background .3s, border-color .3s, color .3s; }
+.chip:active, .layout-choice:active { transform: scale(.93); }
+.fx-picked { animation: fx-pick .55s var(--ease); }
+@keyframes fx-pick { 35% { transform: scale(1.12) rotate(-2deg); } 70% { transform: scale(.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-balloons, .fx-canvas, .fx-progress { display: none !important; }
+  .party-ornaments .orb { translate: none; }
+}

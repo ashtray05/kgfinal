@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contact Us Singapore | Kits &amp; Giggles</title>
+  <meta name="description" content="Contact Kits &amp; Giggles in Singapore about DIY party kits, balloon decorations and event setup. Chat with us on WhatsApp.">
+  <link rel="canonical" href="https://kitsandgiggles.sg/contact.html">
+  <meta name="geo.region" content="SG">
+  <meta property="og:type" content="website"><meta property="og:locale" content="en_SG"><meta property="og:site_name" content="Kits &amp; Giggles">
+  <meta property="og:url" content="https://kitsandgiggles.sg/contact.html">
+  <meta property="og:title" content="Contact Us Singapore | Kits &amp; Giggles">
+  <meta property="og:description" content="Contact Kits &amp; Giggles in Singapore about DIY party kits, balloon decorations and event setup. Chat with us on WhatsApp.">
+  <meta property="og:image" content="https://kitsandgiggles.sg/images/brand/kits-giggles-bubble-sticker.png">
+  <meta name="theme-color" content="#1F5075">
+  <link rel="icon" href="images/favicon.png"><link rel="apple-touch-icon" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-page="contact">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Say hi</span>
+        <h1>Contact Kits &amp; Giggles Singapore</h1>
+        <p>Enquiries, custom requests and event planning questions are welcome.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-md-2 contact-grid">
+          <div class="reveal">
+            <figure class="team-card" style="margin-bottom:22px"><div class="team-videos" data-team-carousel></div><figcaption><strong>Meet the team</strong><span>We make party magic happen.</span></figcaption></figure>
+            <span class="eyebrow">About us</span>
+            <h2>Hi, we're Kits &amp; Giggles!</h2>
+            <p>Looking to throw a party soon? 🙈 You’ve come to the right place! Kits &amp; Giggles offers DIY balloon party kits, inclusive of everything you’ll need to make the <strong>perfect setup</strong>. 🥳🎊</p>
+            <p>Join us in making every celebration extraordinary! We can't wait to help you celebrate in style. 🫢🪩✨</p>
+            <p class="signature">— With love, Kits &amp; Giggles</p>
+            <div class="contact-cards" id="contactCards"></div>
+          </div>
+          <div class="card form-wrap reveal">
+            <h2 class="feature-heading">Send us a message</h2>
+            <form class="form" data-kg-form="contact" novalidate>
+              <div class="field"><label for="m-name">Name *</label><input id="m-name" name="name" required autocomplete="name"></div>
+              <div class="field"><label for="m-email">Email *</label><input id="m-email" name="email" type="email" required autocomplete="email"></div>
+              <div class="field"><label for="m-phone">WhatsApp / phone</label><input id="m-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+              <div class="field"><label for="m-msg">Message *</label><textarea id="m-msg" name="message" required placeholder="How can we help?"></textarea></div>
+              <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn btn-block" type="submit">Send message</button>
+            </form>
+            <div class="form-success"><div class="big">💌</div><h3>Message sent!</h3><p>Thanks for reaching out. We'll reply soon.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/fx.js"></script>
+  <script>
+    document.addEventListener('kg:ready', function () {
+      var K = window.KG, C = window.KG_CONFIG;
+      document.getElementById('contactCards').innerHTML =
+        '<a class="contact-card" href="' + K.waLink('') + '" target="_blank" rel="noopener"><span class="em">' + K.ICON.wa + '</span><span><b>WhatsApp</b>' + K.esc(C.whatsappDisplay) + '</span></a>' +
+        '<a class="contact-card" href="' + C.instagram + '" target="_blank" rel="noopener"><span class="em">' + K.ICON.ig + '</span><span><b>Instagram</b>@kitsandgiggles.sg</span></a>' +
+        '<a class="contact-card" href="' + C.tiktok + '" target="_blank" rel="noopener"><span class="em">' + K.ICON.tt + '</span><span><b>TikTok</b>Follow us</span></a>' +
+        '<a class="contact-card" href="mailto:' + C.email + '"><span class="em">' + K.ICON.mail + '</span><span><b>Email</b>' + K.esc(C.email) + '</span></a>';
+    });
+  </script>
+</body>
+</html>

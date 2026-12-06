@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Party Kit Setup Guide | Kits &amp; Giggles Singapore</title>
+  <meta name="description" content="Follow setup videos and step-by-step instructions for your Kits &amp; Giggles DIY party decorations in Singapore.">
+  <link rel="canonical" href="https://kitsandgiggles.sg/instructions.html">
+  <meta name="geo.region" content="SG">
+  <meta property="og:type" content="website"><meta property="og:locale" content="en_SG"><meta property="og:site_name" content="Kits &amp; Giggles">
+  <meta property="og:url" content="https://kitsandgiggles.sg/instructions.html">
+  <meta property="og:title" content="Party Kit Setup Guide | Kits &amp; Giggles Singapore">
+  <meta property="og:description" content="Follow setup videos and step-by-step instructions for your Kits &amp; Giggles DIY party decorations in Singapore.">
+  <meta property="og:image" content="https://kitsandgiggles.sg/images/brand/kits-giggles-bubble-sticker.png">
+  <meta name="theme-color" content="#1F5075">
+  <link rel="icon" href="images/favicon.png"><link rel="apple-touch-icon" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-page="instructions">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>DIY Party Kit Setup Instructions</h1>
+        <p>Everything you need to set up your kit, all in one place.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal"><span class="eyebrow">Quick start</span><h2>Start here</h2><p>Follow these four steps, then open the video for your theme.</p></div>
+        <ol class="tutorial-steps setup-instruction-steps">
+          <li><span>01</span>Unpack and separate every balloon colour and decoration.</li>
+          <li><span>02</span>Hang the foil background or backdrop in a clear, safe area.</li>
+          <li><span>03</span>Inflate the balloons, then arrange the balloons and foil details.</li>
+          <li><span>04</span>Step back, adjust the balance, add the finishing touches and take photos.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section tint">
+      <div class="container">
+        <div class="section-head reveal"><span class="eyebrow">Theme videos</span><h2>Choose your kit</h2><p>Select the setup video that matches your kit.</p></div>
+        <div class="setup-video-grid" id="setupVideos"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="banner reveal">
+          <div><h2>Need a little help? 🙋</h2><p>Message us on WhatsApp and send a photo of what you are working on.</p></div>
+          <a class="btn btn-teal" href="https://wa.me/6588678047?text=Hi%20Kits%20%26%20Giggles%21%20I%20need%20help%20setting%20up%20my%20kit." target="_blank" rel="noopener">Ask for help</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/fx.js"></script>
+  <script>
+    document.addEventListener('kg:ready', function () {
+      var D = window.KG_DATA;
+      var kits = D.kits.filter(function (kit) { return kit.video; });
+      document.getElementById('setupVideos').innerHTML = kits.map(function (kit) {
+        return '<article class="setup-video-card reveal in">' +
+          '<video controls playsinline preload="metadata" poster="' + window.KG.esc(kit.image) + '">' + /* compat: playsinline so iPhone plays inline */
+            '<source src="' + window.KG.esc(kit.video) + '" type="video/mp4">' +
+          '</video>' +
+          '<div><h3>' + window.KG.esc(kit.name) + '</h3><p>Watch the setup walkthrough for this theme.</p></div>' +
+        '</article>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
