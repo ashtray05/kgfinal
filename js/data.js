@@ -184,7 +184,7 @@ window.KG_DATA = {
         { id: "bg-silver", name: "Silver", color: "#C7CBD4", image: "images/builder/background-silver.png", previewBounds: [101, 53, 198, 301] },
         { id: "bg-rosegold", name: "Rose Gold", color: "#E3A59B", image: "images/builder/background-rosegold.png", previewBounds: [104, 48, 199, 300] },
         { id: "bg-blue", name: "Blue", color: "#72B9D0", image: "images/builder/background-blue.png", previewBounds: [95, 53, 197, 298] },
-        { id: "bg-magenta", name: "Magenta", color: "#D0338F", image: "images/builder/background-magenta.png", previewBounds: [97, 53, 201, 303] },
+        { id: "bg-magenta", name: "Magenta", color: "#B93DAD", image: "images/builder/background-magenta.png", previewBounds: [97, 53, 201, 303] },
         { id: "bg-black", name: "Black", color: "#26262E", image: "images/builder/background-black.png", previewBounds: [107, 46, 200, 293] },
         { id: "bg-gold", name: "Gold", color: "#D9B44A", image: "images/builder/background-gold.png", previewBounds: [91, 51, 195, 300] },
         { id: "bg-red", name: "Red", color: "#E02F3F", image: "images/builder/background-red.png", previewBounds: [105, 40, 189, 320] }
