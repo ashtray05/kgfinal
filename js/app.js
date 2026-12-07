@@ -675,9 +675,25 @@
     choiceGroups(a).forEach(g => { src = src.replace('{' + g.id + '}', slugOf(g, sel[g.id])); });
     return src;
   };
+  // number balloons: one picture per chosen digit (two when "2 numbers" is selected)
+  const addonIcons = (a, sel) => {
+    sel = Object.assign(defaultChoices(a), sel || {});
+    const first = addonIcon(a, sel);
+    return a.id === 'number-balloons' && sel.count === '2' ? [first, addonIcon(a, Object.assign({}, sel, { number: sel.number2 }))] : [first];
+  };
   const addonThumb = (a, sel) => {
-    if (a.iconTemplate) return `<img class="addon-thumb addon-thumb-icon" data-thumb src="${esc(addonIcon(a, sel))}" alt="" width="48" height="48" loading="lazy" decoding="async">`;
-    return '';
+    if (!a.iconTemplate) return '';
+    const icons = addonIcons(a, sel);
+    if (icons.length > 1) return `<span class="addon-thumb addon-thumb-cluster" data-thumb>${icons.map(src => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`;
+    return `<img class="addon-thumb addon-thumb-icon" data-thumb src="${esc(icons[0])}" alt="" width="48" height="48" loading="lazy" decoding="async">`;
+  };
+  // big card picture: swaps the collage photo for a clean icon (a pair of digits when two are chosen)
+  const addonCardIcon = (a, sel, el) => {
+    const icons = addonIcons(a, sel), holder = document.createElement('div');
+    holder.innerHTML = icons.length > 1
+      ? `<div class="addon-image addon-image-icon addon-image-pair">${icons.map(src => `<img src="${esc(src)}" alt="" decoding="async">`).join('')}</div>`
+      : `<img class="addon-image addon-image-icon" src="${esc(icons[0])}" alt="${esc(a.name)}" width="110" height="100" decoding="async">`;
+    el.replaceWith(holder.firstElementChild);
   };
   const refreshThumb = (a, wrap) => {
     const t = $('[data-thumb]', wrap); if (!t || !a.iconTemplate) return;
@@ -686,7 +702,7 @@
   };
 
   const addonDisplayName = (a, sel) => choiceGroups(a).length ? `${a.name} (${choiceLabel(a, sel)})` : a.name;
-  window.KG = { $, $$, esc, money, waLink, imgBox, toast, openModal, closeModal, cart, ICON, carousel, choiceGroups, defaultChoices, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonIcon, addonThumb, refreshThumb };
+  window.KG = { $, $$, esc, money, waLink, imgBox, toast, openModal, closeModal, cart, ICON, carousel, choiceGroups, defaultChoices, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonIcon, addonIcons, addonThumb, addonCardIcon, refreshThumb };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderLayout(); cart.load(); cart.render(); bindForms();

@@ -1,6 +1,6 @@
 /* Catalogue: tabs, kit cards, themed kit sheet with photo carousel, add-ons */
 document.addEventListener('kg:ready', () => {
-  const { $, $$, esc, money, imgBox, openModal, closeModal, cart, carousel, ICON, toast, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonIcon, addonThumb, refreshThumb } = window.KG;
+  const { $, $$, esc, money, imgBox, openModal, closeModal, cart, carousel, ICON, toast, choicesMarkup, readChoices, selectChoice, choiceLabel, toggleChoices, addonDisplayName, addonCardIcon, addonThumb, refreshThumb } = window.KG;
   const D = window.KG_DATA;
 
   const TABS = [['all', 'All'], ['standard', 'Standard'], ['premium', 'Premium'], ['custom', 'Custom'], ['addons', 'Add-ons']];
@@ -115,7 +115,7 @@ document.addEventListener('kg:ready', () => {
       syncNumberChoice(a, card);
       if (numberAddon(a)) $('[data-addon-price]', card).textContent = money(addonPrice(a, card));
       // collage photos give way to a clean picture of the chosen colour / number
-      if (a.iconTemplate) { const img = $('.addon-image', card); img.src = addonIcon(a, readChoices(a, card)); img.classList.add('addon-image-icon'); }
+      if (a.iconTemplate) addonCardIcon(a, readChoices(a, card), $('.addon-image', card));
       return;
     }
     const add = e.target.closest('[data-add]');
