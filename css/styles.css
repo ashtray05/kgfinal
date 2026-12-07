@@ -898,10 +898,10 @@ dialog:not([open]) { display: none; }
 .ac-chip[disabled] { opacity: .4; pointer-events: none; }
 .addon-image.addon-image-icon { object-fit: contain; padding: 14px; background: linear-gradient(135deg,#FFE9F4,#FFF6EC); }
 .opt-row .addon-thumb-icon { object-fit: contain; padding: 3px; background: #fff7fb; }
-.opt-row .addon-thumb-cluster { flex: 0 0 48px; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 48px; height: 48px; padding: 3px; border-radius: 12px; background: #fff7fb; overflow: hidden; }
-.addon-thumb-cluster img { width: 100%; height: 100%; min-width: 0; object-fit: contain; }
-.addon-image.addon-image-pair { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; }
-.addon-image-pair img { height: 100%; width: auto; max-width: 45%; object-fit: contain; }
+.opt-row .addon-thumb-cluster { flex: 0 0 48px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 3px; border-radius: 12px; background: #fff7fb; overflow: hidden; }
+.addon-thumb-cluster svg { width: 100%; height: 100%; }
+.addon-image.addon-image-pair { box-sizing: border-box; }
+.addon-image-pair svg { width: 100%; height: 100%; }
 
 /* ---------- Choice chips with real item images; folded pick-lists ---------- */
 .ac-chip { min-height: 44px; padding: 5px 14px 5px 5px; }
